@@ -1,13 +1,14 @@
 # BioRobust
 ### Stochastic Bioprocess Modelling & Robust Optimization
 
-![Python](https://img.shields.io/badge/Python-3.12-blue)
-![Method](https://img.shields.io/badge/Method-Monte_Carlo-orange)
-![Model](https://img.shields.io/badge/Model-Stochastic-blue)
-![Optimization](https://img.shields.io/badge/Optimization-Pareto-orange)
-![Validation](https://img.shields.io/badge/MAE_Reduction-21.78%25-green)
-![Simulations](https://img.shields.io/badge/Simulations-120000-green)
-![Field](https://img.shields.io/badge/Field-Bioprocess_Engineering-purple)
+![Python](https://badgen.net/badge/Python/3.12/blue)
+![Method](https://badgen.net/badge/Method/Monte%20Carlo/orange)
+![Model](https://badgen.net/badge/Model/Stochastic/cyan)
+![Optimization](https://badgen.net/badge/Optimization/Pareto/purple)
+![Validation](https://badgen.net/badge/MAE%20Reduction/21.78%25/green)
+![Simulations](https://badgen.net/badge/Simulations/120000/blue)
+![Field](https://badgen.net/badge/Field/Bioprocess%20Engineering/purple)
+![License](https://badgen.net/badge/License/MIT/yellow)
 
 BioRobust is a computational bioprocess engineering system that uses real experimental data to model biological variability, anticipate undesirable production outcomes and identify more reliable operating conditions.
 
