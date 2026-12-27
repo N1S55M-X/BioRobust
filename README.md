@@ -1,9 +1,21 @@
 # BioRobust
 ### Stochastic Bioprocess Modelling & Robust Optimization
 
+![Python](https://img.shields.io/badge/Python-3.12-blue)
+![Method](https://img.shields.io/badge/Method-Monte%20Carlo-orange)
+![Optimization](https://img.shields.io/badge/Optimization-Multi--Objective-purple)
+![Data](https://img.shields.io/badge/Data-48%20Real%20Cultivations-teal)
+![Simulations](https://img.shields.io/badge/Simulations-120%2C000-blue)
+![Validation](https://img.shields.io/badge/MAE%20Improvement-21.78%25-brightgreen)
+![Risk](https://img.shields.io/badge/Estimated%20Risk%20Reduction-33.05%20pp-green)
+![Field](https://img.shields.io/badge/Field-Bioprocess%20Engineering-purple)
+![License](https://img.shields.io/badge/License-MIT-yellow)
+
 BioRobust is a computational bioprocess engineering project that uses real experimental data to model biological variability, anticipate undesirable production outcomes and identify more reliable operating conditions.
 
 Instead of predicting a single production outcome, BioRobust simulates distributions of possible outcomes and optimizes operating conditions to minimize the consequences of biological uncertainty.
+
+The system integrates mechanistic biological modelling, probabilistic simulation, statistical sensitivity analysis and multi-objective optimization without requiring artificial intelligence or GPU computing.
 
 ## Key Results
 
@@ -18,30 +30,37 @@ Instead of predicting a single production outcome, BioRobust simulates distribut
 | Estimated failure risk reduction | 33.05 percentage points |
 | Expected production improvement | 3.47× |
 | Expected production shortfall reduction | 91.46% |
+| Experimental production difference | 3.32× |
+| Numerical sanity checks | Passed |
 
 ## Motivation
 
 Biological systems exhibit natural variability. Even under similar experimental conditions, differences in growth rates, initial cell populations and biological capacity can produce substantially different outcomes.
 
-Conventional point predictions may overlook low-probability failures and undesirable production outcomes.
+Conventional point predictions may overlook undesirable outcomes, production failures and biological uncertainty.
 
 BioRobust addresses this problem by combining experimentally derived probability distributions with mechanistic biological equations and risk-aware optimization.
 
-The objective is to identify operating conditions that perform more reliably despite biological uncertainty.
+The objective is not simply to predict biological performance, but to identify operating conditions that perform more reliably despite stochastic variability.
 
-## Dataset
+## Experimental Dataset
 
-The project uses real experimental yeast cultivation data obtained from controlled bioreactor experiments.
+The project uses real yeast cultivation measurements obtained from controlled bioreactor experiments.
 
-- 48 small-scale cultivations
-- 12 experimental conditions
-- Four replicate cultivations per condition
-- Two yeast strains: W-68 and W-3470
-- Time-series biological and environmental measurements
+| Dataset characteristic | Description |
+|---|---|
+| Total available cultivations | 52 |
+| Small-scale cultivations used | 48 |
+| Experimental conditions evaluated | 12 |
+| Replicates per condition | 4 |
+| Yeast strains | W-68 and W-3470 |
+| Data type | Experimental time-series measurements |
+| Experimental system | Yeast bioreactor cultivation |
 
 Available experimental measurements include:
 
 - Viable cell density
+- Total cell density
 - Cell viability
 - Temperature
 - Agitation rate
@@ -50,59 +69,129 @@ Available experimental measurements include:
 - pH
 - Alcohol concentration
 - Permittivity
+- Conductivity
+- Osmolality
 - Fermentation-related measurements
+
+The growth model primarily uses viable cell density measurements over time. Temperature and agitation measurements provide operating-condition information.
 
 **Dataset source:** https://zenodo.org/records/19690248
 
-## Computational Methodology
+## Computational Workflow
+
+```text
+Real Experimental Measurements
+              |
+              v
+Biological Parameter Estimation
+              |
+              v
+Probabilistic Parameter Modelling
+              +
+Mechanistic Biological Growth Model
+              |
+              v
+Monte Carlo Simulation
+              |
+              v
+Production Distribution Analysis
+              |
+              v
+Failure Risk & Sensitivity Analysis
+              |
+              v
+Multi-Objective Optimization
+              |
+              v
+Experimental Validation
+```
+
+## Methodology
 
 ### 1. Mechanistic Growth Modelling
 
-A logistic growth equation is fitted to individual experimental cultivations to estimate three biological parameters:
+A logistic growth equation is fitted to individual experimental cultivations:
 
-- Initial viable cell population
-- Growth rate
-- Carrying capacity
+```text
+dX/dt = μX(1 - X/K)
+```
 
-These parameters describe the population growth behaviour of each cultivation.
+Where:
+
+| Parameter | Biological meaning |
+|---|---|
+| X | Viable cell density |
+| X₀ | Initial viable cell population |
+| μ | Biological growth rate |
+| K | Carrying capacity |
+| t | Cultivation time |
+
+These parameters describe the biological growth behaviour of individual cultivations.
+
+The fitted parameters exhibited the following experimental variability:
+
+| Parameter | Mean | Standard deviation |
+|---|---:|---:|
+| Initial population (million cells/mL) | 21.5499 | 5.8926 |
+| Growth rate (h⁻¹) | 0.1344 | 0.0618 |
+| Carrying capacity (million cells/mL) | 155.2547 | 59.0157 |
+
+The median growth model R² was 0.9892.
 
 ### 2. Probabilistic Modelling
 
 Experimental variability is captured through empirical residual bootstrapping.
 
-Correlated biological parameter combinations are sampled from experimentally derived distributions while maintaining parameter bounds supported by the data.
+Correlated biological parameter combinations are sampled from experimentally derived distributions while maintaining parameter bounds supported by the available data.
 
 This enables the simulation of biological variability without assuming that every cultivation behaves identically.
 
-### 3. Monte Carlo Simulation
+### 3. Stochastic Simulation
 
-The sampled biological parameters are propagated through the mechanistic growth model.
+The sampled biological parameters are propagated through the mechanistic growth equation using Monte Carlo simulation.
 
 - 10,000 Monte Carlo draws per experimental condition
 - 12 experimental conditions
 - 120,000 total Monte Carlo draws
 
-The resulting production distributions are used to evaluate possible outcomes, including undesirable low-production scenarios.
+Instead of generating a single predicted production value, the system generates distributions of possible production outcomes.
+
+These distributions allow undesirable outcomes and production risks to be investigated computationally.
 
 ### 4. Production Risk Analysis
 
-Each experimental condition is evaluated against a selected production target of 200 million viable cells/mL within 24 hours.
+Each experimental condition is evaluated against a selected production target:
+
+- Target: 200 million viable cells/mL
+- Production deadline: 24 hours
 
 Calculated metrics include:
 
 - Expected production
-- Failure probability
+- Median production
 - Production variability
+- Failure probability
 - Expected production shortfall
+- Minimum and maximum simulated outcomes
 - Lower and upper production quantiles
+
+Expected production shortfall measures how far production is expected to fall below the selected target.
 
 ### 5. Sensitivity Analysis
 
-Spearman correlation analysis is used to identify biological parameters associated with production outcomes.
+Spearman correlation analysis identifies biological parameters associated with production outcomes.
 
-Growth rate and carrying capacity were strongly associated with production performance in the selected conditions.
+For the preferred experimental condition, the following associations were obtained:
 
-This information can help prioritize biological parameters for further experimental investigation.
+| Parameter | Spearman correlation |
+|---|---:|
+| Initial cell population | 0.0760 |
+| Growth rate | 0.7450 |
+| Carrying capacity | 0.8561 |
+
+Growth rate and carrying capacity showed stronger associations with production outcomes than initial cell population.
+
+These findings can help prioritize biological parameters for further experimental investigation.
 
 ### 6. Multi-Objective Optimization
 
@@ -115,6 +204,8 @@ Pareto analysis evaluates trade-offs between four objectives:
 - Minimizing expected production shortfall
 - Minimizing production variability
 
+The system identifies operating conditions that perform more favourably across uncertain biological outcomes rather than optimizing exclusively for average production.
+
 ## Optimization Results
 
 The optimization algorithm selected EXP002 as the preferred condition according to its risk-aware selection criteria.
@@ -125,6 +216,8 @@ The optimization algorithm selected EXP002 as the preferred condition according 
 | Temperature (°C) | 29.63 | 22.10 |
 | Agitation (rpm) | 400 | 400 |
 | Expected production (million cells/mL) | 54.49 | 188.95 |
+| Production standard deviation | 17.42 | 24.34 |
+| Fifth percentile production | 30.38 | 125.17 |
 | Estimated failure probability | 100% | 66.95% |
 | Expected production shortfall | 145.51 | 12.43 |
 | Experimental mean production | 59.74 | 198.25 |
@@ -132,15 +225,18 @@ The optimization algorithm selected EXP002 as the preferred condition according 
 
 ### Optimization Improvements
 
+Comparing the model-selected condition EXP002 against EXP007:
+
 - **3.47× higher expected production**
 - **91.46% lower expected production shortfall**
 - **33.05 percentage-point reduction in estimated failure probability**
+- **3.32× higher experimental mean production**
 
-The existing experimental measurements also support the substantially better production performance of EXP002 compared with EXP007, showing approximately 3.32× higher experimental mean production.
+The existing experimental measurements support the substantially better production performance of the model-selected condition.
 
 These results demonstrate how stochastic simulation can support the selection of more reliable biological operating conditions.
 
-## Model Validation
+## Experimental Validation
 
 Leave-one-replicate-out validation was performed across all 48 experimental cultivations.
 
@@ -148,28 +244,55 @@ Each cultivation was individually excluded from model construction and subsequen
 
 | Validation metric | Result |
 |---|---:|
-| Median growth model R² | 0.9892 |
+| Held-out cultivations | 48 |
 | Mean absolute error | 15.768 |
 | Empirical baseline MAE | 20.158 |
 | Prediction error reduction | 21.78% |
 | Root mean squared error | 26.435 |
 | Failure prediction Brier score | 0.0693 |
-| Prediction interval coverage | 77.08% |
+| Nominal prediction interval | 90% |
+| Observed prediction interval coverage | 77.08% |
 
 The model demonstrated improved held-out predictive performance compared with the empirical baseline.
 
-Numerical sanity checks were also implemented to verify biological parameter bounds, finite simulation outputs and carrying-capacity constraints.
+### Numerical Verification
+
+The system includes numerical sanity checks to verify:
+
+- Positive biological parameters
+- Experimentally supported parameter bounds
+- Finite simulation outputs
+- Carrying-capacity constraints
+- Valid probability calculations
+
+All implemented numerical sanity checks passed.
+
+## Why Stochastic Optimization?
+
+Biological manufacturing involves uncertainty arising from differences in biological behaviour and operating conditions.
+
+A conventional point prediction provides an expected outcome, whereas stochastic modelling evaluates a distribution of possible outcomes.
+
+Combining stochastic modelling with optimization allows researchers to:
+
+- Anticipate undesirable production outcomes.
+- Quantify the probability and severity of production failures.
+- Identify biological parameters associated with failure.
+- Compare operating conditions under uncertainty.
+- Select conditions that reduce expected production losses.
+- Prioritize promising conditions for physical experimentation.
+
+This approach converts experimental measurements into a reusable computational decision-support system.
 
 ## Industrial and Research Applications
 
-The methodology can be adapted to several scientific and engineering domains.
-
 ### Pharmaceutical Manufacturing
 
-- Anticipating biological production variability
-- Identifying potential batch failures
-- Selecting more reliable manufacturing conditions
-- Supporting Quality-by-Design workflows
+- Biological production risk assessment
+- Manufacturing process optimization
+- Batch failure prediction
+- Quality-by-Design workflows
+- Experimental prioritization
 
 ### Industrial Biotechnology
 
@@ -177,86 +300,116 @@ The methodology can be adapted to several scientific and engineering domains.
 - Biomass production
 - Recombinant protein manufacturing
 - Bioreactor process development
+- Production reliability assessment
 
 ### Synthetic Biology
 
-- Evaluating biological circuit performance under uncertainty
-- Identifying parameters associated with undesirable outcomes
-- Selecting more reliable biological production configurations
+- Biological circuit performance evaluation
+- Robust biological production systems
+- Parameter sensitivity analysis
+- Biological variability assessment
+- Risk-aware engineering decisions
 
 ### Research and Development
 
-- Computational experimental prioritization
-- Identifying promising operating conditions
+Physical experiments require laboratory equipment, chemicals, biological samples, personnel and time.
+
+Computational stochastic simulation can help researchers investigate possible outcomes before committing additional experimental resources.
+
+Potential applications include:
+
+- Prioritizing promising experimental conditions
 - Investigating extreme biological outcomes
 - Reducing unnecessary future experimental trials
-- Prioritizing targeted wet-lab validation
+- Identifying important biological parameters
+- Supporting targeted wet-lab validation
+- Improving experimental resource allocation
 
-Rather than repeatedly testing conditions through physical experiments alone, researchers can use computational simulations to investigate possible outcomes and prioritize subsequent experimental resources.
+The methodology can also be adapted to other engineering systems where measurable parameter variability influences system performance.
 
 ## Technology Stack
 
-- Python
-- NumPy
-- Pandas
-- SciPy
-- Matplotlib
-- Mechanistic mathematical modelling
-- Nonlinear parameter estimation
-- Empirical bootstrapping
-- Monte Carlo simulation
-- Statistical sensitivity analysis
-- Multi-objective Pareto optimization
+| Technology | Application |
+|---|---|
+| Python | Scientific computing |
+| NumPy | Numerical computation and random sampling |
+| Pandas | Experimental data processing |
+| SciPy | Nonlinear parameter estimation and statistics |
+| Matplotlib | Scientific visualization |
+| Logistic growth modelling | Biological system representation |
+| Empirical bootstrapping | Probabilistic parameter modelling |
+| Monte Carlo simulation | Stochastic outcome generation |
+| Spearman correlation | Sensitivity analysis |
+| Pareto optimization | Multi-objective decision-making |
 
 No GPU or neural network training is required.
 
 ## Installation and Execution
 
-### Install dependencies
+### 1. Install dependencies
 
 ```bash
 pip install numpy pandas scipy matplotlib
 ```
 
-### Download the experimental dataset
+### 2. Download the experimental dataset
 
 Download `Dataset.zip` from:
 
 https://zenodo.org/records/19690248
 
-Place the downloaded ZIP file alongside `main.py`.
+Place the ZIP file alongside `main.py`.
 
-### Run the project
+The dataset does not need to be manually extracted.
+
+### 3. Run the project
 
 ```bash
 python main.py
 ```
 
-## Automatically Generated Outputs
+## Repository Structure
 
-The program generates the following analytical outputs:
+```text
+BioRobust/
+├── main.py
+├── README.md
+└── LICENSE
+```
+
+The complete computational workflow is implemented in a single Python script.
+
+## Automatically Generated Outputs
 
 | File | Description |
 |---|---|
 | fitted_parameters.csv | Estimated biological growth parameters |
 | optimization_results.csv | Production distributions and condition rankings |
-| sensitivity_results.csv | Parameter sensitivity analysis |
+| sensitivity_results.csv | Biological parameter sensitivity analysis |
 | pareto_results.csv | Multi-objective optimization results |
 | validation.csv | Held-out experimental validation |
 | biorobust_results.png | Scientific visualization of modelling and optimization results |
 
+These files are automatically generated when the program is executed.
+
 ## Scientific Scope
 
-BioRobust performs optimization across experimentally tested operating conditions using measured biological variability.
+BioRobust demonstrates stochastic simulation and risk-aware optimization using experimentally measured biological variability.
 
-Reported failure probabilities represent model-based estimates. Experimental comparisons provide retrospective support for the optimization results rather than independent prospective validation.
+Optimization is performed across experimentally tested operating conditions. Reported failure probabilities are model-based estimates, and experimental comparisons provide retrospective support rather than independent prospective validation.
 
-The production target of 200 million viable cells/mL within 24 hours was selected as a computational optimization objective.
+The production target was selected as a computational optimization objective. The Monte Carlo draws resample experimentally derived parameter combinations rather than representing independent physical experiments.
 
 ## Conclusion
 
-BioRobust demonstrates how real experimental measurements, mechanistic mathematical models, probabilistic simulation and multi-objective optimization can be integrated to support reliable biological engineering.
+BioRobust demonstrates how real experimental measurements, mechanistic mathematical modelling, probabilistic simulation and multi-objective optimization can be integrated to support reliable biological engineering.
 
-By modelling distributions of possible outcomes rather than relying exclusively on average predictions, the system identifies production risks and selects operating conditions that reduce the negative consequences of biological uncertainty.
+By evaluating distributions of possible outcomes rather than relying exclusively on average predictions, the system identifies production risks and selects operating conditions that reduce the negative consequences of biological uncertainty.
 
 The methodology provides a computational foundation for risk-aware bioprocess engineering, experimental prioritization and reliable biological manufacturing.
+
+## License
+
+This project is released under the MIT License.
+
+The original experimental dataset remains subject to its respective license and attribution requirements.
