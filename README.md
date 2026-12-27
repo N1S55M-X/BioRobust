@@ -2,20 +2,18 @@
 ### Stochastic Bioprocess Modelling & Robust Optimization
 
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
-![Method](https://img.shields.io/badge/Method-Monte%20Carlo-orange)
-![Optimization](https://img.shields.io/badge/Optimization-Multi--Objective-purple)
-![Data](https://img.shields.io/badge/Data-48%20Real%20Cultivations-teal)
-![Simulations](https://img.shields.io/badge/Simulations-120%2C000-blue)
-![Validation](https://img.shields.io/badge/MAE%20Improvement-21.78%25-brightgreen)
-![Risk](https://img.shields.io/badge/Estimated%20Risk%20Reduction-33.05%20pp-green)
-![Field](https://img.shields.io/badge/Field-Bioprocess%20Engineering-purple)
-![License](https://img.shields.io/badge/License-MIT-yellow)
+![Method](https://img.shields.io/badge/Method-Monte_Carlo-orange)
+![Model](https://img.shields.io/badge/Model-Stochastic-blue)
+![Optimization](https://img.shields.io/badge/Optimization-Pareto-orange)
+![Validation](https://img.shields.io/badge/MAE_Reduction-21.78%25-green)
+![Simulations](https://img.shields.io/badge/Simulations-120000-green)
+![Field](https://img.shields.io/badge/Field-Bioprocess_Engineering-purple)
 
-BioRobust is a computational bioprocess engineering project that uses real experimental data to model biological variability, anticipate undesirable production outcomes and identify more reliable operating conditions.
+BioRobust is a computational bioprocess engineering system that uses real experimental data to model biological variability, anticipate undesirable production outcomes and identify more reliable operating conditions.
 
 Instead of predicting a single production outcome, BioRobust simulates distributions of possible outcomes and optimizes operating conditions to minimize the consequences of biological uncertainty.
 
-The system integrates mechanistic biological modelling, probabilistic simulation, statistical sensitivity analysis and multi-objective optimization without requiring artificial intelligence or GPU computing.
+The system integrates mechanistic biological modelling, probabilistic simulation, statistical sensitivity analysis and multi-objective optimization without requiring neural network training or GPU computing.
 
 ## Key Results
 
@@ -35,7 +33,7 @@ The system integrates mechanistic biological modelling, probabilistic simulation
 
 ## Motivation
 
-Biological systems exhibit natural variability. Even under similar experimental conditions, differences in growth rates, initial cell populations and biological capacity can produce substantially different outcomes.
+Biological systems exhibit natural variability. Even under similar operating conditions, differences in growth rates, initial cell populations and biological capacity can produce substantially different outcomes.
 
 Conventional point predictions may overlook undesirable outcomes, production failures and biological uncertainty.
 
@@ -79,31 +77,19 @@ The growth model primarily uses viable cell density measurements over time. Temp
 
 ## Computational Workflow
 
-```text
-Real Experimental Measurements
-              |
-              v
-Biological Parameter Estimation
-              |
-              v
-Probabilistic Parameter Modelling
-              +
-Mechanistic Biological Growth Model
-              |
-              v
-Monte Carlo Simulation
-              |
-              v
-Production Distribution Analysis
-              |
-              v
-Failure Risk & Sensitivity Analysis
-              |
-              v
-Multi-Objective Optimization
-              |
-              v
-Experimental Validation
+```mermaid
+flowchart TD
+    A[Real Experimental Measurements] --> B[Biological Parameter Estimation]
+    B --> C[Probabilistic Parameter Modelling]
+    B --> D[Mechanistic Growth Model]
+    C --> E[Monte Carlo Simulation]
+    D --> E
+    E --> F[Production Distribution Analysis]
+    F --> G[Failure Risk Analysis]
+    F --> H[Sensitivity Analysis]
+    G --> I[Multi-Objective Optimization]
+    H --> I
+    I --> J[Experimental Comparison]
 ```
 
 ## Methodology
@@ -112,9 +98,9 @@ Experimental Validation
 
 A logistic growth equation is fitted to individual experimental cultivations:
 
-```text
-dX/dt = μX(1 - X/K)
-```
+$$
+\frac{dX}{dt}=\mu X\left(1-\frac{X}{K}\right)
+$$
 
 Where:
 
